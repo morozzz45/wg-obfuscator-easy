@@ -65,8 +65,8 @@ def validate_username(username):
     return None
 
 
-def apply_config_changes(app):
-    """Apply configuration changes"""
+def apply_client_changes(app):
+    """Apply client changes without restarting the VPN for everyone"""
     from ..services import ServiceManager
     service_manager = ServiceManager(
         app.config_manager,
@@ -76,7 +76,7 @@ def apply_config_changes(app):
         app.external_ip,
         app.external_port
     )
-    service_manager.apply_config_changes()
+    service_manager.apply_client_changes()
 
 
 @bp.route('', methods=['GET'])
@@ -326,7 +326,7 @@ def create_client():
                 config_manager = current_app.config_manager
                 config_manager.set_client(username, new_client, save=True)
         
-        apply_config_changes(current_app)
+        apply_client_changes(current_app)
         
         return jsonify(new_client), 201
     except ClientAlreadyExistsError as e:
@@ -467,7 +467,7 @@ def update_client(username):
             if 'latest_handshake' not in client:
                 client['latest_handshake'] = stored_latest_handshake
             config_manager.set_client(username, client, save=True)
-            apply_config_changes(current_app)
+            apply_client_changes(current_app)
         
         return jsonify(client), 200
     except Exception as e:
@@ -483,7 +483,7 @@ def regenerate_client_keys(username):
         client_manager = current_app.client_manager
         
         private, public = client_manager.regenerate_client_keys(username)
-        apply_config_changes(current_app)
+        apply_client_changes(current_app)
         
         return jsonify({
             "private_key": private,
@@ -503,7 +503,7 @@ def remove_client(username):
     try:
         client_manager = current_app.client_manager
         client_manager.delete_client(username)
-        apply_config_changes(current_app)
+        apply_client_changes(current_app)
         return jsonify({"message": f"Client {username} deleted successfully"}), 200
     except ClientNotFoundError as e:
         return jsonify({"error": str(e)}), 404

@@ -14,7 +14,7 @@
 # 8. Display access information and credentials
 #
 # Usage:
-#   wget https://bit.ly/wg-obf -O install.sh && bash install.sh
+#   wget https://raw.githubusercontent.com/morozzz45/wg-obfuscator-easy/master/install.sh -O install.sh && bash install.sh
 #
 # IMPORTANT: This script must be run interactively (not through a pipe).
 #            It will guide you through all configuration steps.
@@ -376,7 +376,7 @@ TAG="latest"
 if [ ! -z "$1" ]; then
     TAG="$1"
 fi
-IMAGE_NAME="docker.io/clustermeerkat/wg-obf-easy:$TAG"
+IMAGE_NAME="ghcr.io/morozzz45/wg-obf-easy:$TAG"
 CONTAINER_NAME="wg-obf-easy"
 # Use root's home directory for config (since we run as root)
 CONFIG_DIR="/root/.wg-obf-easy"
@@ -1424,11 +1424,11 @@ main() {
         echo ""
         print_info "$(msg SCRIPT_DOWNLOAD_DIRECT)"
         echo ""
-        print_info "  curl -Ls https://raw.githubusercontent.com/ClusterM/wg-obfuscator-easy/master/install.sh -o install.sh"
+        print_info "  curl -Ls https://raw.githubusercontent.com/morozzz45/wg-obfuscator-easy/master/install.sh -o install.sh"
         print_info "  bash install.sh"
         echo ""
         print_info "$(msg SCRIPT_OR_WGET)"
-        print_info "  wget https://raw.githubusercontent.com/ClusterM/wg-obfuscator-easy/master/install.sh -O install.sh"
+        print_info "  wget https://raw.githubusercontent.com/morozzz45/wg-obfuscator-easy/master/install.sh -O install.sh"
         print_info "  bash install.sh"
         echo ""
         exit 1

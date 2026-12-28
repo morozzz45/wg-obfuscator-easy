@@ -285,6 +285,30 @@ export default function Clients() {
     }
   };
 
+  const handleDownloadConfig = async (username: string) => {
+    try {
+      setError('');
+      const serverConfig = await api.getConfig();
+      const parts = [await api.getClientConfig(username, 'wireguard')];
+      if (serverConfig.obfuscation === true) {
+        parts.push(await api.getClientConfig(username, 'obfuscator'));
+      }
+      // WireGuard config first, then the obfuscator one, separated by an empty line
+      const content = parts.map(part => part.trim()).join('\n\n') + '\n';
+
+      const url = URL.createObjectURL(new Blob([content], { type: 'application/octet-stream' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${username}.conf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (err: any) {
+      setError(err.message || t('errors.serverError'));
+    }
+  };
+
   const handleToggleEnabled = async (username: string, currentEnabled: boolean) => {
     try {
       setError('');
@@ -742,6 +766,17 @@ export default function Clients() {
                         />
                         <span className="slider"></span>
                       </label>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDownloadConfig(client.username);
+                        }}
+                        className="btn-small btn-download"
+                        title={t('clients.downloadConfig')}
+                        aria-label={t('clients.downloadConfig')}
+                      >
+                        ⬇️
+                      </button>
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
