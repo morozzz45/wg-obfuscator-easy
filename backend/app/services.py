@@ -140,6 +140,30 @@ class ServiceManager:
         else:
             logger.info("WireGuard is disabled, services not started")
     
+    def apply_client_changes(self) -> None:
+        """
+        Apply added, changed or removed clients without dropping the others
+        
+        The obfuscator is left alone, its server config has no per-client data.
+        Falls back to a full restart if the running services can't be updated.
+        """
+        config = self.config_manager.main
+        if not config.get('enabled', True) or not self.wg_manager.status()["running"]:
+            self.apply_config_changes()
+            return
+        if config.get('obfuscation', False) and not self.obfuscator_manager.status(True)["running"]:
+            self.apply_config_changes()
+            return
+        
+        try:
+            self.generate_configs()
+            self.wg_manager.sync()
+        except Exception as e:
+            logger.warning(f"Live client update failed, restarting services: {e}")
+            self.apply_config_changes()
+            return
+        logger.info("Client changes applied without restart")
+    
     def apply_config_changes(self) -> None:
         """Apply configuration changes: generate configs and restart services"""
         logger.info("Applying configuration changes...")

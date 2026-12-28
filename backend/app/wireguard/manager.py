@@ -72,6 +72,35 @@ class WireGuardManager:
         self.stop()
         self.start()
     
+    def sync(self) -> None:
+        """
+        Apply the saved config to the running interface without a restart
+        
+        Only the peers that differ are changed, sessions of the others survive.
+        
+        Raises:
+            ServiceError: If the config could not be applied
+        """
+        try:
+            stripped = subprocess.run(
+                ["wg-quick", "strip", self.wg_interface],
+                capture_output=True,
+                text=True,
+                check=True
+            )
+            subprocess.run(
+                ["wg", "syncconf", self.wg_interface, "/dev/stdin"],
+                input=stripped.stdout,
+                capture_output=True,
+                text=True,
+                check=True
+            )
+            logger.info(f"Synced peers of WireGuard interface {self.wg_interface}")
+        except subprocess.CalledProcessError as e:
+            raise ServiceError(f"Failed to sync WireGuard peers: {e.stderr or 'Unknown error'}")
+        except OSError as e:
+            raise ServiceError(f"Failed to sync WireGuard peers: {e}")
+    
     def status(self) -> Dict[str, any]:
         """
         Check if WireGuard interface is running

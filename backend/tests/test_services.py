@@ -22,6 +22,17 @@ class FakeWG:
         self.starts = 0
         self.stops = 0
         self.fail_first = fail_first
+        self.running = True
+        self.syncs = 0
+        self.fail_sync = False
+
+    def status(self):
+        return {"running": self.running, "error": None}
+
+    def sync(self):
+        self.syncs += 1
+        if self.fail_sync:
+            raise ServiceError("syncconf failed")
 
     def stop(self):
         self.stops += 1
@@ -34,6 +45,7 @@ class FakeWG:
 
 class FakeObf:
     def __init__(self):
+        self.running = True
         self.starts = 0
         self.stops = 0
 
@@ -42,6 +54,9 @@ class FakeObf:
 
     def start(self):
         self.starts += 1
+
+    def status(self, enabled):
+        return {"running": self.running}
 
 
 def _manager(tmp_path, fail_first=False):
@@ -98,3 +113,37 @@ def test_apply_config_changes_removes_new_file_if_none_existed(tmp_path):
 
     assert not wg_path.exists()
     assert not obf_path.exists()
+
+
+def test_client_changes_do_not_restart_services(tmp_path):
+    manager, wg_path, _ = _manager(tmp_path)
+    manager.apply_client_changes()
+    assert wg_path.read_text() == "NEW_WG"
+    assert manager.wg_manager.syncs == 1
+    assert manager.wg_manager.stops == manager.wg_manager.starts == 0
+    assert manager.obfuscator_manager.stops == manager.obfuscator_manager.starts == 0
+
+
+def test_client_changes_fall_back_to_restart_when_sync_fails(tmp_path):
+    manager, wg_path, _ = _manager(tmp_path)
+    manager.wg_manager.fail_sync = True
+    manager.apply_client_changes()
+    assert wg_path.read_text() == "NEW_WG"
+    assert manager.wg_manager.starts == manager.obfuscator_manager.starts == 1
+
+
+@pytest.mark.parametrize("service", ["wg_manager", "obfuscator_manager"])
+def test_client_changes_start_stopped_service(tmp_path, service):
+    manager, _, _ = _manager(tmp_path)
+    getattr(manager, service).running = False
+    manager.apply_client_changes()
+    assert manager.wg_manager.syncs == 0
+    assert getattr(manager, service).starts == 1
+
+
+def test_client_changes_keep_disabled_server_stopped(tmp_path):
+    manager, _, _ = _manager(tmp_path)
+    manager.config_manager.main["enabled"] = False
+    manager.wg_manager.running = False
+    manager.apply_client_changes()
+    assert manager.wg_manager.syncs == manager.wg_manager.starts == 0
