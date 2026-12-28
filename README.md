@@ -199,19 +199,13 @@ Docker images of this fork are available on GitHub Container Registry: **`ghcr.i
 
 ### Available Tags
 
-- `latest` - Latest stable release
-- `nightly` - Latest build from the master branch (may be unstable)
-- Version tags (e.g., `1.0`) - Specific version releases
+- `latest` - Latest build from the master branch
+- Commit SHA - Specific build
 
 ### Supported Architectures
 
 - `linux/amd64`
 - `linux/arm64`
-- `linux/arm/v7`
-- `linux/arm/v6`
-- `linux/arm/v5`
-- `linux/ppc64le`
-- `linux/s390x`
 
 ## Building from Source
 
