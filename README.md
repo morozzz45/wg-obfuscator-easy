@@ -27,7 +27,7 @@ This project integrates with [WireGuard Obfuscator](https://github.com/ClusterM/
 
 The easiest way to get started is using the automated installation script:
 ```bash
-wget https://bit.ly/wg-obf -O install.sh && bash install.sh
+wget https://raw.githubusercontent.com/morozzz45/wg-obfuscator-easy/master/install.sh -O install.sh && bash install.sh
 ```
 
 The installation script will:
@@ -67,7 +67,7 @@ docker run -d \
   --sysctl net.ipv4.ip_forward=1 \
   --sysctl net.ipv4.conf.all.src_valid_mark=1 \
   --restart unless-stopped \
-  clustermeerkat/wg-obf-easy:latest
+  ghcr.io/morozzz45/wg-obf-easy:latest
 ```
 
 After starting the container, access the web interface at:
@@ -195,7 +195,7 @@ Change the panel username and/or password. You must enter the current password. 
 
 ## Docker Images
 
-Docker images are available on Docker Hub: **`clustermeerkat/wg-obf-easy`**
+Docker images of this fork are available on GitHub Container Registry: **`ghcr.io/morozzz45/wg-obf-easy`**
 
 ### Available Tags
 
